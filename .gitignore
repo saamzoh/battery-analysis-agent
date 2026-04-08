@@ -44,9 +44,10 @@ data/*.json
 !data/.gitkeep
 
 # Output files
-*.txt
 *.log
+analysis_output.txt
 !examples/*.txt
+!requirements.txt
 
 # Testing
 .pytest_cache/
