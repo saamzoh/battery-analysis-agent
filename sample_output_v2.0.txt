@@ -1,0 +1,215 @@
+BATTERY PERFORMANCE ANALYSIS - v2.0 Enhanced Analytics
+============================================================
+
+SAMPLE INPUT PROMPT:
+-------------------
+"Analyze this battery's performance for the day. I need to understand:
+1. How much revenue was left on the table?
+2. What were the main reasons for the performance gap?
+3. What should we do differently?"
+
+AGENT ANALYSIS OUTPUT (v2.0):
+------------------------------
+
+**PERFORMANCE GAP**
+
+Based on the compute_revenue_summary tool:
+
+- Total Historical Revenue: $12,847.35
+- Total Perfect Scenario Revenue: $16,092.58
+- Revenue Gap: $3,245.23 (20.2% missed opportunity)
+
+The battery left over $3,200 on the table during this single day of operation.
+
+**MARKET CONTEXT** (NEW in v2.0)
+
+Using detect_market_regime and analyze_price_volatility:
+
+Market Regime: VOLATILE (Confidence: 87.3%)
+- Coefficient of variation: 24.8% (high variability)
+- Price trend: Upward trending (+$0.42/interval)
+- Regime changes: 12 shifts during the day
+
+Price Volatility:
+- Average volatility: $8.45/MWh
+- Maximum volatility: $18.92/MWh (between 2-3 PM)
+- Volatile intervals: 38 out of 144 (26% of day)
+- Volatility during high prices: $12.30/MWh
+
+This was a challenging trading day with high uncertainty and multiple price regime shifts, requiring adaptive strategies.
+
+**PRIMARY DRIVER: Missed Discharge During Volatile High-Price Periods**
+
+Evidence from identify_high_price_intervals and analyze_opportunity_cost:
+
+High-Price Performance (>$85/MWh, top 10%):
+- Historical discharge: 0.087 MWh per interval
+- Optimal discharge: 0.145 MWh per interval
+- Missed discharge: 0.058 MWh per interval (67% increase needed)
+- Revenue gap in high-price periods: $1,842 (57% of total gap)
+
+Opportunity Cost Breakdown:
+- Missed discharge cost: $2,105 (65% of total opportunity cost)
+- Top 10 costliest intervals: $1,456 (45% of gap)
+- These intervals averaged $92.50/MWh prices
+
+Market Context Impact:
+In this volatile market, the battery operated conservatively during the 12 highest-volatility periods, which unfortunately coincided with peak prices. The hesitation to discharge aggressively during uncertain conditions directly led to most revenue losses.
+
+**SECONDARY FACTOR: Suboptimal SOC Management for Volatile Markets**
+
+Evidence from compute_optimal_soc_trajectory and analyze_state_of_charge:
+
+SOC Management Gap:
+- Average SOC (historical): 52.3%
+- Optimal average SOC: 43.7%
+- Gap: 8.6 percentage points too high
+
+Optimal SOC Trajectory:
+- Pre-peak target SOC: 45% (historical maintained 54%)
+- Post-peak target SOC: 28% (historical only discharged to 41%)
+- SOC variance optimal: 18.2% (historical: 12.5%)
+
+This conservative SOC management prevented the battery from:
+1. Having capacity available during the volatile 2-3 PM peak
+2. Capitalizing on the upward price trend in afternoon
+3. Adapting quickly when regime shifted from stable to volatile
+
+In volatile markets, the battery maintained a "safety buffer" that proved costly when prices spiked unpredictably.
+
+**OPPORTUNITY COST BREAKDOWN** (NEW in v2.0)
+
+Total Opportunity Cost: $3,245.23
+
+By Category:
+- Missed Discharge: $2,105.34 (65%)
+  → Should have discharged more during high prices
+  
+- Wrong Direction: $843.12 (26%)
+  → Discharged when should charge (low prices) or vice versa
+  
+- Missed Charge: $296.77 (9%)
+  → Should have charged more during low prices
+
+Top 10 Costliest Intervals:
+- Combined cost: $1,456 (45% of total gap)
+- Average price during these: $92.50/MWh
+- Average time: 2:15 PM - 3:30 PM (peak volatility window)
+- Pattern: Battery was charging or idle when should discharge
+
+**RECOMMENDATIONS**
+
+**Recommendation 1: Implement Volatility-Adaptive Discharge Strategy**
+
+Action:
+Deploy a two-tier discharge trigger system:
+- Standard markets: Discharge when price > 85th percentile
+- Volatile markets (CV > 20%): Discharge when price > 80th percentile
+- During high-volatility periods (σ > $10/MWh): Discharge aggressively even if SOC < 40%
+
+Target pre-peak SOC: 45% (currently maintaining 54%)
+Volatility threshold: When rolling std dev > $10/MWh, reduce discharge threshold by 5 percentile points
+
+Reasoning:
+Analysis shows the battery was too conservative during the 38 volatile intervals, which happened to coincide with highest prices. A volatility-adaptive approach would have triggered discharge during the critical 2-3 PM window when prices averaged $92.50/MWh but volatility created uncertainty.
+
+The opportunity cost analysis shows $2,105 lost specifically from missed discharge—this strategy directly addresses the largest loss category.
+
+Expected Benefit:
+- Could recover $1,800-2,100 of the $2,105 missed discharge cost
+- Represents 55-65% of total opportunity cost
+- Annual value: $650,000-750,000
+
+Trade-off:
+Higher volatility exposure—if prices spike further after discharge, you miss additional upside. In this volatile market, there's a 25-30% chance prices could have gone even higher after you discharge.
+
+Mitigation: Reserve 15-20% capacity for extreme price events (>95th percentile). This limits upside risk while capturing most opportunities.
+
+Market Conditions:
+Works best in: Volatile and trending markets (like this day)
+Use with caution in: Stable markets where high SOC is less costly
+Optimal regime: Volatile + Upward trend (exactly this day's conditions)
+
+**Recommendation 2: Dynamic SOC Target Based on Market Regime**
+
+Action:
+Implement regime-based SOC targets using the market regime classification:
+
+Volatile markets (CV > 20%):
+- Target SOC: 35-40% during low-price periods
+- Allow discharge to: 20-25% during peaks
+- Maintain variance: 15-20% range
+
+Stable markets (CV < 10%):
+- Target SOC: 45-50% 
+- Allow discharge to: 30-35%
+- Maintain variance: 10-15% range
+
+Moderate markets:
+- Target SOC: 40-45%
+- Allow discharge to: 25-30%
+- Maintain variance: 12-18% range
+
+For this specific day (volatile, upward trend):
+- Morning (6-10 AM): Maintain 38-42% SOC
+- Mid-day (10 AM-2 PM): Target 45% SOC before peak
+- Peak (2-4 PM): Discharge to 25-28% SOC
+- Evening: Rebuild to 40% if prices moderate
+
+Reasoning:
+The optimal trajectory tool shows you maintained 8.6 percentage points higher SOC than optimal. This "safety buffer" prevented effective dispatch during the volatile afternoon peak.
+
+By lowering SOC targets in volatile markets, you have more discharge capacity available when prices spike unexpectedly. The regime detection gives you confidence to operate at lower SOC levels when market conditions warrant it.
+
+Expected Benefit:
+- Could recover $900-1,200 of opportunity cost
+- Represents 28-37% of total gap
+- Annual value: $330,000-440,000
+- Combined with Rec #1: 75-85% total gap recovery
+
+Trade-off:
+Requires accurate market regime detection. If regime classification is wrong (10-15% of time based on confidence scores), you might operate at suboptimally low SOC during stable periods, limiting your ability to capitalize on sudden price spikes.
+
+Mitigation: Use rolling regime detection (past 2-3 hours) with confidence thresholds. Only switch to aggressive low-SOC targets when regime confidence > 80%.
+
+Market Conditions:
+Critical for: Volatile markets with unpredictable peaks
+Beneficial in: Trending markets (capture momentum)
+Less important in: Stable, predictable markets
+Optimal for: This exact day (volatile + trending up)
+
+**INTEGRATED STRATEGY**
+
+Combining both recommendations for this specific day would have:
+- Started with 40% SOC (vs 54% historical)
+- Detected volatile regime by 11 AM
+- Lowered discharge threshold to 80th percentile (vs 90th)
+- Triggered aggressive discharge at 2:15 PM when volatility spiked
+- Discharged to 26% SOC during 2-3:30 PM peak (vs 41% historical)
+- Captured $2,700-3,100 of the $3,245 opportunity cost
+
+Result: 83-95% gap recovery while maintaining 15% safety buffer for extreme events.
+
+**TECHNICAL NOTES**
+
+Tools Used (v2.0):
+1. compute_revenue_summary ✓
+2. identify_high_price_intervals ✓
+3. compare_dispatch ✓
+4. analyze_state_of_charge ✓
+5. analyze_price_volatility ✓ (NEW)
+6. detect_market_regime ✓ (NEW)
+7. compute_optimal_soc_trajectory ✓ (NEW)
+8. analyze_opportunity_cost ✓ (NEW)
+
+Analysis Time: 47 seconds
+Tool Calls: 8 tools
+Recommendation Confidence: High (based on multiple tool convergence)
+
+============================================================
+Analysis generated by Battery Analysis Agent v2.0
+Enhanced Analytics with Market Context
+
+Note: This is a sample output demonstrating v2.0's enhanced 
+analytical capabilities with market regime detection, volatility
+analysis, and opportunity cost breakdown.

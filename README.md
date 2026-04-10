@@ -2,13 +2,32 @@
 
 An LLM-based agentic system for analyzing battery storage performance in electricity markets. This system compares historical battery operations against perfect-foresight scenarios to identify optimization opportunities and provide actionable trading recommendations.
 
+**Current Version: 2.0.0** - Enhanced Analytics
+
 ## 📋 Overview
 
 This project analyzes battery dispatch decisions by:
 - Comparing actual historical performance vs. perfect-foresight scenarios
 - Quantifying revenue gaps and missed opportunities
+- **NEW v2.0:** Detecting market regimes and volatility patterns
+- **NEW v2.0:** Computing optimal SOC trajectories
+- **NEW v2.0:** Analyzing opportunity costs by category
 - Identifying key performance drivers through structured tool-based analysis
 - Generating actionable recommendations for battery traders
+
+## 🆕 What's New in v2.0
+
+### Enhanced Analytics
+- **Price Volatility Analysis** - Identify periods of market uncertainty
+- **Market Regime Detection** - Classify trading days (volatile/stable/trending)
+- **Optimal SOC Trajectory** - Compute target SOC levels for peak periods
+- **Opportunity Cost Breakdown** - Categorize losses by type
+
+### Improved Recommendations
+- Context-aware suggestions based on market regime
+- Specific SOC targets from trajectory analysis
+- Quantified benefits using opportunity cost data
+- Risk assessment factoring in volatility
 
 ## 🗂️ Project Structure
 
@@ -20,7 +39,7 @@ battery-analysis-agent/
 ├── src/                     # Source code
 │   ├── __init__.py
 │   ├── agent.py             # Main agent orchestration
-│   ├── tools.py             # Analysis tools for the agent
+│   ├── tools.py             # 8 analysis tools (4 core + 4 advanced)
 │   └── config.py            # Configuration settings
 ├── data/                    # Data directory (add your CSV files here)
 │   └── .gitkeep
@@ -34,16 +53,19 @@ battery-analysis-agent/
 
 ## 🚀 Version Roadmap
 
-### Version 1.0 (Current - Base Model) ✅
+### Version 2.0 (Current - Enhanced Analytics) ✅
+- 8 analysis tools (4 core + 4 advanced)
+- Price volatility analysis
+- Market regime detection
+- Optimal SOC trajectory computation
+- Opportunity cost breakdown
+- Context-aware recommendations
+
+### Version 1.0 (Base Model) ✅
 - Core agent with basic tool suite
 - Revenue gap analysis
 - Simple driver identification
 - Basic recommendations
-
-### Version 2.0 (Planned)
-- Enhanced price pattern analysis
-- SOC optimization strategies
-- Market regime detection
 
 ### Version 3.0 (Planned)
 - Multi-day analysis capabilities
@@ -132,11 +154,19 @@ cat analysis_output.txt
 
 The system uses a tool-based agentic approach:
 
-1. **Tool Suite**: The agent has access to specialized analysis tools:
+1. **Tool Suite**: The agent has access to 8 specialized analysis tools:
+   
+   **Core Tools (v1.0):**
    - `compute_revenue_summary`: Calculates total revenues and gaps
    - `identify_high_price_intervals`: Finds high-value trading opportunities
    - `compare_dispatch`: Analyzes dispatch decision differences
    - `analyze_state_of_charge`: Examines SOC patterns and constraints
+   
+   **Advanced Tools (v2.0 - NEW):**
+   - `analyze_price_volatility`: Identifies market uncertainty periods
+   - `detect_market_regime`: Classifies trading day conditions
+   - `compute_optimal_soc_trajectory`: Determines target SOC levels
+   - `analyze_opportunity_cost`: Breaks down losses by category
 
 2. **Workflow**: The agent orchestrates a multi-step analysis:
    ```
