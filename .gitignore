@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Environment
+.env
+.env.local
+
+# Data files
+data/*.csv
+!data/sample_data.csv
+
+# Output files
+*.log
+analysis_output.txt
+!examples/*.txt
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
